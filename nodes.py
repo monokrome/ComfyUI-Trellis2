@@ -888,9 +888,12 @@ class Trellis2ExportMesh:
             trimesh.export(output_glb_path, file_type=file_format)
             
         relative_path = Path(subfolder) / f'{filename}_{counter:05}_.{file_format}'
-        
-        return (str(output_glb_path), str(relative_path), )        
-        
+
+        return {
+            "ui": {"3d": [{"filename": output_glb_path.name, "subfolder": subfolder, "type": "output"}]},
+            "result": (str(output_glb_path), str(relative_path)),
+        }
+
 class Trellis2PostProcessMesh:
     @classmethod
     def INPUT_TYPES(s):
@@ -3327,6 +3330,7 @@ class Trellis2BatchSimplifyMeshAndExport:
 
     def process(self, mesh, target_face_num, method, fill_holes, reorient_vertices, filename_prefix, file_format, weld_vertices, weld_vertices_digits):
         lst_output_mesh = []
+        lst_ui_entries = []
         list_of_faces = parse_string_to_int_list(target_face_num)
         if len(list_of_faces)>0:
             cumesh = CuMesh.CuMesh()
@@ -3425,15 +3429,19 @@ class Trellis2BatchSimplifyMeshAndExport:
                 output_glb_path.parent.mkdir(exist_ok=True)
                 
                 trimesh.export(output_glb_path, file_type=file_format)
-                
+
                 lst_output_mesh.append(str(output_glb_path))
+                lst_ui_entries.append({"filename": output_glb_path.name, "subfolder": subfolder, "type": "output"})
 
                 del trimesh
-            
+
             del cumesh
             del mesh_copy
-        
-        return (lst_output_mesh,)   
+
+        return {
+            "ui": {"3d": lst_ui_entries},
+            "result": (lst_output_mesh,),
+        }
 
 class Trellis2WeldVertices:    
     @classmethod
